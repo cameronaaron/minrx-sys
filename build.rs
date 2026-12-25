@@ -30,13 +30,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     // runtime support lives in libsetjmp.a.
     if is_wasi {
         build.flag("-mllvm").flag("-wasm-enable-sjlj");
+        // Before `compile`, which exits on failure and would hide the warning.
+        link_wasi_setjmp();
     }
 
     build.compile("minrx");
-
-    if is_wasi {
-        link_wasi_setjmp();
-    }
 
     Ok(())
 }
